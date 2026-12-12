@@ -30,6 +30,8 @@ You can test the application online right away at: **[https://mega.atari.org.pl/
 - [Project Structure](#project-structure)
 - [Running Locally](#running-locally)
 - [Hardware & Emulator Compatibility](#hardware--emulator-compatibility)
+- [Acknowledgments](#acknowledgments)
+- [License](#license)
 - [Credits](#credits)
 
 ---
@@ -150,6 +152,21 @@ The project consists solely of static HTML, CSS, and JavaScript files — no bui
 Disk images (`.img` and `.hfe` in `200`, `400`, and `800 KB` formats) created and edited by **BosmanDiskManager** have been verified with:
 - real **Bosman 8** hardware using a **Gotek (HxC)** floppy emulator,
 - **[bosman-8-emulator](https://github.com/tapiau/bosman-8-emulator)** (`bosman8` and `b8disk` CLI), including booting generated images and running `.COM` binaries and `MBASIC.COM` inside CP/M 2.2.
+
+---
+
+## Acknowledgments
+
+Special thanks for documenting, preserving, and building tooling for the Bosman 8 microcomputer:
+
+- **Zbigniew "zibi" Jarosik ([tapiau](https://github.com/tapiau/bosman-8-emulator))** — author of **[bosman-8-emulator](https://github.com/tapiau/bosman-8-emulator)** and the `b8disk` CLI utility, used to verify `.img`/`.hfe` compatibility and run CP/M 2.2 end-to-end tests.
+- **Maciej Grzeszczuk ([krap / fhkd.pl](https://fhkd.pl/))** — for gathering documentation, Gotek/HxC and `cpmtools` disk parameters, and preserving Bosman 8 software (including via [czeslawsender/bosman-8](https://github.com/czeslawsender/bosman-8)).
+
+---
+
+## License
+
+This project is released under the **[MIT License](LICENSE)** — a maximally permissive license compatible with all frontend dependencies used by the application (Bootstrap 5, Bootstrap Icons, jQuery, FileSaver.js, SweetAlert2 under MIT; Inter font under SIL Open Font License 1.1) and the `bosman-8-emulator` reference project (MIT).
 
 ---
 

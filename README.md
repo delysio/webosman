@@ -30,6 +30,8 @@ Aplikację można przetestować od razu online pod adresem: **[https://mega.atar
 - [Struktura projektu](#struktura-projektu)
 - [Uruchomienie lokalne](#uruchomienie-lokalne)
 - [Zgodność ze sprzętem i emulatorem](#zgodność-ze-sprzętem-i-emulatorem)
+- [Podziękowania](#podziękowania)
+- [Licencja](#licencja)
 - [Autorzy](#autorzy)
 
 ---
@@ -150,6 +152,21 @@ Aplikacja składa się wyłącznie ze statycznych plików HTML, CSS i JavaScript
 Zapisywane przez menedżera obrazy `.img` i `.hfe` (w formatach `200`, `400` i `800 KB`) zostały zweryfikowane bezpośrednio przy użyciu:
 - prawdziwego komputera **Bosman 8** z emulatorem stacji **Gotek (HxC)**,
 - emulatora **[bosman-8-emulator](https://github.com/tapiau/bosman-8-emulator)** (`bosman8` oraz narzędzia CLI `b8disk`), w tym poprzez uruchamianie wygenerowanych obrazów z programami `.COM` i `MBASIC.COM` w emulowanym systemie CP/M 2.2.
+
+---
+
+## Podziękowania
+
+Szczególne podziękowania za pracę nad dokumentacją, oprogramowaniem i narzędziami dla mikrokomputera Bosman 8:
+
+- **Zbigniew „zibi” Jarosik ([tapiau](https://github.com/tapiau/bosman-8-emulator))** — autor emulatora **[bosman-8-emulator](https://github.com/tapiau/bosman-8-emulator)** oraz narzędzia `b8disk`, wykorzystanych do weryfikacji formatów `.img`/`.hfe` i testów w emulowanym systemie CP/M 2.2.
+- **Maciej Grzeszczuk ([krap / fhkd.pl](https://fhkd.pl/))** — za zebranie materiałów, parametrów konfiguracji Gotek/HxC i `cpmtools` oraz zachowanie oprogramowania dla komputera Bosman 8 (w tym w repozytorium [czeslawsender/bosman-8](https://github.com/czeslawsender/bosman-8)).
+
+---
+
+## Licencja
+
+Projekt jest udostępniany na licencji **[MIT](LICENSE)** — maksymalnie permisywnej licencji spójnej z użytymi bibliotekami (Bootstrap 5, Bootstrap Icons, jQuery, FileSaver.js, SweetAlert2 — MIT; czcionka Inter — SIL Open Font License 1.1) oraz referencyjnym emulatorem `bosman-8-emulator` (MIT).
 
 ---
 
