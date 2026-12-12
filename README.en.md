@@ -108,13 +108,13 @@ The manager implements the exact CP/M DPB parameters used by the Bosman 8 ROM (c
 - **CP/M Attributes & User Areas**:
   - reads and writes bit-7 extension flags: **`R/O`** (Read-Only), **`SYS`** (System), **`ARC`** (Archive),
   - allows toggling attributes directly by clicking the badge pills in the file table,
-  - preserves files belonging to CP/M user numbers `1`–`15` (displayed with a `U1`–`U15` badge) when editing and saving images,
+  - displays and allows changing each file's CP/M user area (**`U0`–`U15`**) via its badge in the table, adding files directly to a chosen user area, and filtering the list by user,
   - ignores deleted/unused (`0xE5`) and special (`user > 31`) directory entries.
 - **Safe File Export (`getExportBytes`)**:
   - preserves all 128-byte CP/M records for binary extensions (`.COM`, `.BIN`, `.OVL`, `.OVR`, `.SYS`, `.TER`, `.EXE`, `.REL`, `.IRL`, `.PRL`, `.SPR`, `.DAT`, `.IMG`, `.HFE`, `.DSK`) and binary payloads so trailing `0x1A` bytes (such as Z80 `LD A,(DE)`) are never stripped,
   - strips trailing CP/M EOF (`0x1A`) padding for text extensions (`.TXT`, `.PAS`, `.BAS`, `.ASM`, `.MAC`, `.SUB`, `.DOC`, `.HLP`, `.MSG`, `.LOG`, `.PRN`, `.HEX`, `.LST`, `.C`, `.H`, `.MD`, `.CFG`, `.BAT`, `.INI`) and extensionless text files.
 - **Integrity Checks**:
-  - prevents duplicate filenames under user `0`,
+  - prevents duplicate filenames within the same user area (`U0–U15`) when adding, renaming, or moving between user areas,
   - checks available data space and free directory entries before adding files,
   - repacks allocation blocks contiguously when generating output images (`getBytes()`).
 
@@ -125,6 +125,7 @@ The manager implements the exact CP/M DPB parameters used by the Bosman 8 ROM (c
 ```text
 WEBosman/
 ├── index.html                  # Main web UI (Bootstrap 5, Bootstrap Icons, SweetAlert2, FileSaver.js)
+├── LICENSE                     # MIT License
 ├── css/
 │   └── style.css               # Bosman 8 gray & black theme stylesheet
 ├── img/

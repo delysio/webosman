@@ -108,13 +108,13 @@ Menedżer odwzorowuje parametry DPB z ROM-u mikrokomputera Bosman 8 (zależne od
 - **Atrybuty i użytkownicy CP/M**:
   - odczyt i zapis flag atrybutów zapisanych w 7. bicie rozszerzenia: **`R/O`** (tylko do odczytu), **`SYS`** (systemowy), **`ARC`** (archiwum),
   - możliwość kliknięcia i przełączenia dowolnego atrybutu bezpośrednio w tabeli plików,
-  - zachowywanie plików przypisanych do innych numerów użytkowników CP/M (`1`–`15`, oznaczonych w tabeli odznaką `U1`–`U15`) podczas modyfikacji i ponownego zapisu obrazu,
+  - wyświetlanie i zmiana przypisanego obszaru użytkownika CP/M (**`U0`–`U15`**) poprzez odznakę w tabeli oraz dodawanie plików bezpośrednio do wybranego obszaru i filtrowanie listy,
   - bezpieczne pomijanie nieużywanych i specjalnych wpisów katalogowych (`0xE5` oraz bajt użytkownika `> 31`).
 - **Eksport plików (`getExportBytes`)**:
   - dla plików binarnych (`.COM`, `.BIN`, `.OVL`, `.OVR`, `.SYS`, `.TER`, `.EXE`, `.REL`, `.IRL`, `.PRL`, `.SPR`, `.DAT`, `.IMG`, `.HFE`, `.DSK` oraz plików o binarnej zawartości) zachowywane są wszystkie 128-bajtowe rekordy bez usuwania ewentualnych bajtów `0x1A` na końcu pliku (np. rozkaz `LD A,(DE)` w Z80),
   - dla plików tekstowych (`.TXT`, `.PAS`, `.BAS`, `.ASM`, `.MAC`, `.SUB`, `.DOC`, `.HLP`, `.MSG`, `.LOG`, `.PRN`, `.HEX`, `.LST`, `.C`, `.H`, `.MD`, `.CFG`, `.BAT`, `.INI` oraz plików tekstowych bez rozszerzenia) usuwane jest końcowe wypełnienie CP/M EOF (`0x1A`).
 - **Kontrola spójności**:
-  - blokada dodania duplikatu nazwy w obszarze użytkownika `0`,
+  - blokada duplikatu nazwy w obrębie tego samego obszaru użytkownika (`U0–U15`) przy dodawaniu, zmianie nazwy i zmianie użytkownika,
   - weryfikacja wolnego miejsca na dane i wolnych wpisów w katalogu przed dodaniem pliku,
   - ciągłe przepakowanie bloków alokacji przy zapisie obrazu (`getBytes()`).
 
@@ -125,6 +125,7 @@ Menedżer odwzorowuje parametry DPB z ROM-u mikrokomputera Bosman 8 (zależne od
 ```text
 WEBosman/
 ├── index.html                  # Główny interfejs aplikacji (Bootstrap 5, Bootstrap Icons, SweetAlert2, FileSaver.js)
+├── LICENSE                     # Licencja MIT
 ├── css/
 │   └── style.css               # Arkusz stylów (szaro-czarna stylistyka Bosman 8)
 ├── img/
