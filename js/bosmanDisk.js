@@ -289,6 +289,7 @@ class BosmanDiskFile {
             sys: Boolean(attrs && attrs.sys),
             arc: Boolean(attrs && attrs.arc)
         };
+        this.sourceBlocks = [];
         this.fileData = StaticMethodsBosman.alignData(new Uint8Array(data));
     }
 
@@ -370,6 +371,7 @@ class BosmanDiskFile {
         };
 
         let out = [];
+        const sourceBlocks = [];
         for (const cpmEntry of entries) {
             const entryIndex = Math.floor(cpmEntry.extent / (format.exm + 1));
             const start = entryIndex * cap;
@@ -393,6 +395,7 @@ class BosmanDiskFile {
                 if (alloc >= format.totalBlocks || address + blockSize > bytes.length) {
                     throw new Error(`Nieprawidłowy blok alokacji (${alloc}) w pliku ${entry.toString()}`);
                 }
+                sourceBlocks.push(alloc);
                 const take = Math.min(blockSize, len - written);
                 entryBytes.set(bytes.slice(address, address + take), written);
                 written += take;
@@ -403,7 +406,9 @@ class BosmanDiskFile {
             }
         }
 
-        return new BosmanDiskFile(new Uint8Array(out), entry.owner, entry.toString(), format, attrs, false);
+        const diskFile = new BosmanDiskFile(new Uint8Array(out), entry.owner, entry.toString(), format, attrs, false);
+        diskFile.sourceBlocks = sourceBlocks;
+        return diskFile;
     }
 }
 
@@ -430,8 +435,11 @@ class BosmanDisk {
         this.MAX_DIR_ENTRIES = format.maxDirEntries;
         this.files = [];
         this.spaceChangedCallbacks = [];
+        this.rawBytes = null;
+        this.isModified = false;
 
         if (bytes !== null) {
+            this.rawBytes = new Uint8Array(bytes);
             this.parseBytes(bytes);
         }
     }
@@ -503,6 +511,7 @@ class BosmanDisk {
                 this.files.splice(idx, 1);
             }
         }
+        this.isModified = true;
         this.triggerSpaceChanged();
     }
 
@@ -510,9 +519,100 @@ class BosmanDisk {
         if (index < 0 || index >= this.files.length) return;
         if (attrName !== 'ro' && attrName !== 'sys' && attrName !== 'arc') return;
         this.files[index].attrs[attrName] = !this.files[index].attrs[attrName];
+        this.isModified = true;
     }
 
-    addFile(name, bytes, attrs = null) {
+    renameFile(index, newName) {
+        if (index < 0 || index >= this.files.length) {
+            throw new Error("Nieprawidłowy indeks pliku");
+        }
+        const targetFile = this.files[index];
+        const fn = new BosmanFilename(newName);
+        if (this.files.some((f, idx) => idx !== index && f.owner === targetFile.owner && f.bosmanFileName.equals(fn))) {
+            throw new Error(`Plik: ${fn.toString()} już istnieje dla użytkownika U${targetFile.owner}`);
+        }
+        targetFile.bosmanFileName = fn;
+        this.isModified = true;
+        this.triggerSpaceChanged();
+    }
+
+    setFileOwner(index, newOwner) {
+        if (index < 0 || index >= this.files.length) {
+            throw new Error("Nieprawidłowy indeks pliku");
+        }
+        const ownerNum = Number(newOwner);
+        if (!Number.isInteger(ownerNum) || ownerNum < 0 || ownerNum > 15) {
+            throw new Error("Numer użytkownika CP/M musi być liczbą z zakresu 0–15");
+        }
+        const targetFile = this.files[index];
+        if (this.files.some((f, idx) => idx !== index && f.owner === ownerNum && f.bosmanFileName.equals(targetFile.bosmanFileName))) {
+            throw new Error(`Plik: ${targetFile.bosmanFileName.toString()} już istnieje dla użytkownika U${ownerNum}`);
+        }
+        targetFile.owner = ownerNum;
+        this.isModified = true;
+        this.triggerSpaceChanged();
+    }
+
+    getFileBlocks(index) {
+        if (index < 0 || index >= this.files.length) return [];
+        const file = this.files[index];
+        if (!this.isModified && this.rawBytes !== null) {
+            return [...file.sourceBlocks];
+        }
+        let cursor = this.format.dirBlocks;
+        for (let i = 0; i < index; i++) {
+            cursor += this.files[i].blockCount;
+        }
+        const blocks = [];
+        for (let b = 0; b < file.blockCount; b++) {
+            blocks.push(cursor + b);
+        }
+        return blocks;
+    }
+
+    getBlockAllocationMap() {
+        const totalBlocks = this.format.totalBlocks;
+        const dirBlocks = this.format.dirBlocks;
+        const blocks = Array.from({ length: totalBlocks }, (_, idx) => ({
+            block: idx,
+            status: idx < dirBlocks ? 'dir' : 'free',
+            files: []
+        }));
+
+        const isProjected = this.isModified || this.rawBytes === null;
+        this.files.forEach((file, index) => {
+            const fileBlocks = this.getFileBlocks(index);
+            for (const blk of fileBlocks) {
+                if (blk < 0 || blk >= totalBlocks) continue;
+                const cell = blocks[blk];
+                cell.files.push({
+                    index,
+                    name: file.bosmanFileName.toString(),
+                    owner: file.owner
+                });
+                if (blk < dirBlocks || cell.files.length > 1) {
+                    cell.status = 'conflict';
+                } else {
+                    cell.status = 'used';
+                }
+            }
+        });
+
+        return {
+            blocks,
+            dirBlocks,
+            totalBlocks,
+            blockSize: this.format.blockSize,
+            isProjected
+        };
+    }
+
+    addFile(name, bytes, attrs = null, owner = 0) {
+        const ownerNum = Number(owner);
+        if (!Number.isInteger(ownerNum) || ownerNum < 0 || ownerNum > 15) {
+            throw new Error("Numer użytkownika CP/M musi być liczbą z zakresu 0–15");
+        }
+
         const byteCount = StaticMethodsBosman.blockCount(bytes.length, this.format.blockSize) * this.format.blockSize;
         if (byteCount > this.freeSpace) {
             throw new Error("Brak miejsca na dysku");
@@ -525,11 +625,12 @@ class BosmanDisk {
         }
 
         const fn = new BosmanFilename(name);
-        if (this.files.some(f => f.bosmanFileName.equals(fn) && f.owner === 0)) {
-            throw new Error(`Plik: ${fn.toString()} już istnieje na tym dysku`);
+        if (this.files.some(f => f.bosmanFileName.equals(fn) && f.owner === ownerNum)) {
+            throw new Error(`Plik: ${fn.toString()} już istnieje dla użytkownika U${ownerNum}`);
         }
 
-        this.files.push(new BosmanDiskFile(bytes, 0, name, this.format, attrs, true));
+        this.files.push(new BosmanDiskFile(bytes, ownerNum, name, this.format, attrs, true));
+        this.isModified = true;
         this.triggerSpaceChanged();
     }
 

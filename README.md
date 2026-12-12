@@ -44,10 +44,14 @@ Aplikację można przetestować od razu online pod adresem: **[https://mega.atar
 - **Pełna obsługa drag & drop**:
   - upuszczenie pojedynczego pliku `.img`, `.hfe` lub `.dsk` otwiera obraz dysku,
   - upuszczenie jednego lub wielu zwykłych plików dodaje je do aktualnie otwartego obrazu.
-- **Dodawanie, usuwanie i eksportowanie plików** z poziomu czytelnej tabeli z zaznaczaniem pojedynczym, zaznaczaniem całego wiersza oraz opcją zaznaczenia wszystkich plików (`#check-all`).
+- **Dodawanie, usuwanie, zmiana nazwy (`REN`) i eksportowanie plików** z poziomu czytelnej tabeli z zaznaczaniem pojedynczym, zaznaczaniem całego wiersza oraz opcją zaznaczenia wszystkich plików (`#check-all`).
+- **Eksport do archiwum `.zip`** — pakowanie wybranych plików (lub całej zawartości dysku) do pojedynczego pliku `.zip` bezpośrednio w przeglądarce (z podziałem na katalogi `U1/`–`U15/` dla obszarów innych niż `U0`).
+- **Podgląd zawartości plików (Tekst oraz Hex / ASCII)** — wbudowane okno podglądu z automatycznym wyborem trybu dla plików tekstowych/binarnych, czyszczeniem 7. bitu (WordStar) oraz dekodowaniem polskich znaków Bosman-8.
 - **Automatyczna sanityzacja nazw `8.3`** pod wymagania CP/M 2.2 (transliteracja polskich znaków diakrytycznych, usuwanie spacji i znaków zabronionych).
 - **Obsługa wieloextentowych plików CP/M** (pliki powyżej 16 KB / 32 KB oraz powyżej 256 bloków w formacie 800 KB), w tym plików pofragmentowanych utworzonych bezpośrednio pod CP/M.
-- **Obsługa i edycja atrybutów CP/M (`R/O`, `SYS`, `ARC`)** oraz zachowywanie wpisów innych użytkowników CP/M (`U1`–`U15`).
+- **Obsługa i edycja atrybutów CP/M (`R/O`, `SYS`, `ARC`)** oraz pełne zarządzanie obszarami użytkowników CP/M (**`U0–U15`**: dodawanie do wybranego obszaru, przenoszenie między obszarami i filtrowanie widoku).
+- **Wizualna mapa bloków alokacji** — interaktywna siatka bloków dysku (`200` lub `400` bloków) z podświetlaniem wybranego pliku, wskazaniem obszaru katalogu, kolizji bloków oraz szczegółami adresu (`offset`, cylinder/strona/sektor).
+- **Walidator spójności obrazu** — diagnostyka katalogu CP/M (kolizje bloków *cross-linked*, bloki poza zakresem, nieciągłe extenty, błędne rekordy) oraz weryfikacja sektorów i sum CRC-16 w obrazach `.hfe`.
 - **Bezpieczny eksport plików binarnych i tekstowych** — automatyczne usuwanie końcowego wypełnienia EOF (`0x1A`) wyłącznie dla plików tekstowych, z zachowaniem pełnej integralności plików binarnych (np. `.COM`, `.BIN`, `.OVR`).
 - **Panel statystyk dysku** w czasie rzeczywistym: typ i pojemność obrazu, zajęte i wolne miejsce, liczba użytych wpisów katalogu (`used / max`) oraz pasek postępu ze zmianą koloru powyżej 90% zapełnienia.
 
@@ -127,10 +131,11 @@ WEBosman/
 │   ├── bosman.png              # Grafika komputera Bosman 8
 │   └── bosman_logo.png         # Logo nagłówka użyte w aplikacji i README
 └── js/
-    ├── bosmanDisk.js           # Logika systemu plików CP/M 2.2 (200/400/800 KB), nazwy, atrybuty, bezpieczny eksport
-    ├── hfeFileBosman.js        # Enkoder i dekoder MFM dla formatu Gotek HFE v1
+    ├── bosmanDisk.js           # Logika systemu plików CP/M 2.2 (200/400/800 KB), nazwy, atrybuty, obszary U0–U15, bezpieczny eksport
+    ├── hfeFileBosman.js        # Enkoder, dekoder i inspektor MFM dla formatu Gotek HFE v1
     ├── dskFileBosman.js        # Parser i generator obrazów Standard/Extended DSK
-    └── app.js                  # Warstwa UI, obsługa zdarzeń, drag & drop, odczyt i zapis plików w przeglądarce
+    ├── diskTools.js            # Podgląd tekst/hex (PL Bosman-8), generator archiwów ZIP, walidator spójności CP/M/HFE
+    └── app.js                  # Warstwa UI, modale podglądu/mapy/walidatora, drag & drop, odczyt i zapis plików w przeglądarce
 ```
 
 ---

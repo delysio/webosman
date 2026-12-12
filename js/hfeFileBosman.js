@@ -28,38 +28,50 @@ class HfeFileBosman {
         return sideBytes;
     }
 
-    static getBytesFromHfe(buffer) {
+    static parseHfeInternal(buffer, throwOnError = true) {
         const bytes = new Uint8Array(buffer);
-        if (bytes.length < 1024) return null;
+        const fail = (msg) => {
+            if (throwOnError) throw new Error(msg);
+            return {
+                imgBytes: null,
+                report: { ok: false, format: null, tracks: 0, sides: 0, bitrate: 0, rpm: 0, sectorsTotal: 0, sectorsValid: 0, errors: [msg], warnings: [] }
+            };
+        };
+
+        if (bytes.length < 1024) {
+            return throwOnError ? null : fail("Plik HFE jest za mały (< 1024 B)");
+        }
 
         const decoder = new TextDecoder('ascii');
         const magic = decoder.decode(bytes.slice(0, 8));
         if (magic !== "HXCPICFE") {
-            return null;
+            return throwOnError ? null : fail("Nieprawidłowy nagłówek HFE (oczekiwano HXCPICFE)");
         }
 
         const formatRevision = bytes[8];
         if (formatRevision !== 0) {
-            throw new Error(`Nieobsługiwana wersja formatu HFE (${formatRevision})`);
+            return fail(`Nieobsługiwana wersja formatu HFE (${formatRevision})`);
         }
 
         const numTracks = bytes[9];
         const numSides = bytes[10];
+        const bitrate = bytes[12] | (bytes[13] << 8);
+        const rpm = bytes[14] | (bytes[15] << 8);
         if (numTracks < 40 || (numSides !== 1 && numSides !== 2)) {
-            throw new Error(`Nieprawidłowa geometria HFE (${numTracks} ścieżek, ${numSides} stron)`);
+            return fail(`Nieprawidłowa geometria HFE (${numTracks} ścieżek, ${numSides} stron)`);
         }
 
         const trackListOffsetBlocks = bytes[18] | (bytes[19] << 8);
         const lutOffset = trackListOffsetBlocks * 512;
         if (lutOffset + numTracks * 4 > bytes.length) {
-            throw new Error("Uszkodzona tablica ścieżek w pliku HFE");
+            return fail("Uszkodzona tablica ścieżek w pliku HFE");
         }
 
         // Detect Bosman format from track 0 side 0 sector IDs (17=200KB, 33=400KB, 49=800KB)
         const t0Offset = (bytes[lutOffset] | (bytes[lutOffset + 1] << 8)) * 512;
         const t0Len = bytes[lutOffset + 2] | (bytes[lutOffset + 3] << 8);
         if (t0Offset + t0Len > bytes.length) {
-            throw new Error("Ścieżka 0 wykracza poza rozmiar pliku HFE");
+            return fail("Ścieżka 0 wykracza poza rozmiar pliku HFE");
         }
         const t0Side0 = HfeFileBosman.extractSideStream(bytes, t0Offset, t0Len, 0);
         const t0Sectors = HfeFileBosman.decodeMfmTrackSectors(t0Side0);
@@ -70,11 +82,19 @@ class HfeFileBosman {
             || BOSMAN_FORMATS['200'];
 
         if (numTracks < format.tracks || numSides < format.sides) {
-            throw new Error(`Plik HFE (${numTracks} ścieżek, ${numSides} stron) nie pasuje do formatu ${format.label}`);
+            return fail(`Plik HFE (${numTracks} ścieżek, ${numSides} stron) nie pasuje do formatu ${format.label}`);
         }
 
         const imgBytes = new Uint8Array(format.diskSize);
         imgBytes.fill(0xE5);
+
+        const errors = [];
+        const warnings = [];
+        if (rpm === 0) {
+            warnings.push("Nagłówek HFE ma pole floppyRPM = 0 (domyślne dla niektórych konwerterów HxC)");
+        }
+        const sectorsTotal = format.tracks * format.sides * format.sectorsPerTrack;
+        let sectorsValid = 0;
 
         for (let t = 0; t < format.tracks; t++) {
             const entryOffset = lutOffset + t * 4;
@@ -83,7 +103,10 @@ class HfeFileBosman {
             const trackByteOffset = trackBlockOffset * 512;
 
             if (trackByteOffset + trackLen > bytes.length) {
-                throw new Error(`Ścieżka ${t} wykracza poza rozmiar pliku HFE`);
+                const msg = `Ścieżka ${t} wykracza poza rozmiar pliku HFE`;
+                if (throwOnError) throw new Error(msg);
+                errors.push(msg);
+                continue;
             }
 
             for (let side = 0; side < format.sides; side++) {
@@ -98,15 +121,42 @@ class HfeFileBosman {
                     const sectorId = format.sectorIdStart + s;
                     const secData = sectors.get(sectorId);
                     if (!secData || secData.length !== format.sectorSize) {
-                        throw new Error(`Brak lub uszkodzony sektor ${sectorId} na ścieżce ${t} (strona ${side}) w pliku HFE`);
+                        const msg = `Brak lub uszkodzony sektor ${sectorId} na ścieżce ${t} (strona ${side}) w pliku HFE`;
+                        if (throwOnError) throw new Error(msg);
+                        errors.push(msg);
+                        continue;
                     }
+                    sectorsValid++;
                     const targetOffset = ((t * format.sides + side) * format.sectorsPerTrack + s) * format.sectorSize;
                     imgBytes.set(secData, targetOffset);
                 }
             }
         }
 
-        return imgBytes;
+        return {
+            imgBytes,
+            report: {
+                ok: errors.length === 0,
+                format: format.key,
+                tracks: numTracks,
+                sides: numSides,
+                bitrate,
+                rpm,
+                sectorsTotal,
+                sectorsValid,
+                errors,
+                warnings
+            }
+        };
+    }
+
+    static getBytesFromHfe(buffer) {
+        const res = HfeFileBosman.parseHfeInternal(buffer, true);
+        return res ? res.imgBytes : null;
+    }
+
+    static inspectHfe(buffer) {
+        return HfeFileBosman.parseHfeInternal(buffer, false).report;
     }
 
     static decodeMfmTrackSectors(sideBytes) {

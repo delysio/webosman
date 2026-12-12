@@ -44,10 +44,14 @@ You can test the application online right away at: **[https://mega.atari.org.pl/
 - **Full Drag & Drop support**:
   - dropping a single `.img`, `.hfe`, or `.dsk` file opens the disk image,
   - dropping one or more regular files adds them to the currently open image.
-- **Add, remove, and export files** using an interactive file table with individual checkboxes, row-click selection, and a select-all toggle (`#check-all`).
+- **Add, remove, rename (`REN`), and export files** from an interactive file table with individual checkboxes, row-click selection, and a select-all toggle (`#check-all`).
+- **Export as `.zip` archive** — package selected files (or the entire disk image) into a single `.zip` download directly in the browser (organizing non-zero user areas into `U1/`–`U15/` folders).
+- **Built-in File Preview (Text & Hex/ASCII)** — modal viewer with automatic text/binary mode selection, 7-bit cleanup (WordStar), and Bosman-8 Polish character decoding.
 - **Automatic CP/M `8.3` filename sanitization** (Polish diacritic transliteration, stripping spaces and CP/M-forbidden punctuation).
 - **Full multi-extent CP/M file support** (files larger than 16 KB / 32 KB and block indices > 255 on 800 KB disks), including fragmented files written directly under CP/M.
-- **CP/M file attributes (`R/O`, `SYS`, `ARC`)** preserved on read/write and toggleable directly in the UI, plus preservation of non-zero CP/M user entries (`U1`–`U15`).
+- **CP/M file attributes (`R/O`, `SYS`, `ARC`)** and full CP/M user area management (**`U0–U15`**: add files to a chosen user area, move files between user areas, and filter the file list).
+- **Visual block allocation map** — interactive grid of all `200` or `400` disk blocks with per-file highlighting, directory/conflict visualization, and byte-offset/cylinder/side/sector inspection.
+- **Disk & HFE consistency validator** — inspects CP/M directory structure (cross-linked blocks, out-of-range blocks, extent gaps, invalid record counts) as well as `.hfe` sector and CRC-16 integrity.
 - **Safe binary and text export** — strips trailing CP/M EOF (`0x1A`) padding only for text files while keeping full binary records intact (preventing corruption of `.COM`, `.BIN`, `.OVR`, etc. ending with `0x1A`).
 - **Live disk usage panel**: image type & format, used/free space, directory entry counter (`used / max`), and a capacity progress bar with a `>90%` warning color state.
 
@@ -127,10 +131,11 @@ WEBosman/
 │   ├── bosman.png              # Bosman 8 computer image
 │   └── bosman_logo.png         # Header logo used in the UI and README
 └── js/
-    ├── bosmanDisk.js           # CP/M 2.2 filesystem engine (200/400/800 KB), sanitization, attributes, safe export
-    ├── hfeFileBosman.js        # Gotek HFE v1 MFM encoder and decoder
+    ├── bosmanDisk.js           # CP/M 2.2 filesystem engine (200/400/800 KB), sanitization, attributes, U0–U15, safe export
+    ├── hfeFileBosman.js        # Gotek HFE v1 MFM encoder, decoder, and sector inspector
     ├── dskFileBosman.js        # Standard & Extended DSK parser and generator
-    └── app.js                  # UI controller, drag & drop, browser FileReader & FileSaver integration
+    ├── diskTools.js            # Text/Hex viewer (Bosman-8 PL), zero-dependency ZIP builder, CP/M & HFE validator
+    └── app.js                  # UI controller, preview/map/validator modals, drag & drop, FileReader & FileSaver integration
 ```
 
 ---

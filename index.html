@@ -14,7 +14,7 @@
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css?v=1.1.0">
+    <link rel="stylesheet" href="css/style.css?v=1.2.0">
 </head>
 
 <body>
@@ -24,7 +24,7 @@
     <div class="container py-4 app-container">
         <header class="d-flex align-items-center flex-wrap gap-3 mb-4 glass-header">
             <div class="logo-box me-2">
-                <img src="img/bosman_logo.png?v=1.1.0" alt="Bosman - 8"
+                <img src="img/bosman_logo.png?v=1.2.0" alt="Bosman - 8"
                     style="height: 45px; width: auto; max-width: 100%;">
             </div>
             <div>
@@ -55,6 +55,28 @@
 
                     <hr class="my-2">
 
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <label for="select-add-user" class="small text-muted mb-0">Obszar CP/M:</label>
+                        <select class="form-select form-select-sm w-auto" id="select-add-user">
+                            <option value="0" selected>U0</option>
+                            <option value="1">U1</option>
+                            <option value="2">U2</option>
+                            <option value="3">U3</option>
+                            <option value="4">U4</option>
+                            <option value="5">U5</option>
+                            <option value="6">U6</option>
+                            <option value="7">U7</option>
+                            <option value="8">U8</option>
+                            <option value="9">U9</option>
+                            <option value="10">U10</option>
+                            <option value="11">U11</option>
+                            <option value="12">U12</option>
+                            <option value="13">U13</option>
+                            <option value="14">U14</option>
+                            <option value="15">U15</option>
+                        </select>
+                    </div>
+
                     <button class="btn btn-primary btn-action fw-semibold text-start" id="btn-add-files" disabled>
                         <i class="bi bi-plus-circle me-1"></i> Dodaj Plik(i)
                     </button>
@@ -70,6 +92,11 @@
                         <i class="bi bi-arrow-down-square me-1"></i> Eksportuj Wybrane
                     </button>
 
+                    <button class="btn btn-outline-primary btn-action fw-semibold text-start" id="btn-export-zip"
+                        disabled>
+                        <i class="bi bi-file-earmark-zip me-1"></i> Eksportuj jako ZIP
+                    </button>
+
                     <hr class="my-2">
 
                     <button class="btn btn-primary btn-action fw-semibold text-start" id="btn-save" disabled>
@@ -81,6 +108,17 @@
                     <button class="btn btn-outline-primary btn-action fw-semibold mt-1 text-start" id="btn-save-dsk"
                         disabled>
                         <i class="bi bi-floppy me-1"></i> Zapisz jako DSK
+                    </button>
+
+                    <hr class="my-2">
+
+                    <button class="btn btn-outline-primary btn-action fw-semibold text-start" id="btn-disk-map"
+                        disabled>
+                        <i class="bi bi-grid-3x3-gap me-1"></i> Mapa bloków
+                    </button>
+                    <button class="btn btn-outline-primary btn-action fw-semibold text-start" id="btn-validate"
+                        disabled>
+                        <i class="bi bi-shield-check me-1"></i> Walidator dysku
                     </button>
                 </div>
 
@@ -122,13 +160,19 @@
                         <h3 class="fw-bold text-dark">Upuść plik obrazu lub pliki tutaj</h3>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center p-3 header-files">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-3 header-files">
                         <div class="d-flex align-items-center gap-2">
                             <h5 class="mb-0 fw-bold text-dark">Zawartość Obrazu</h5>
                             <span class="badge bg-dark text-light fw-normal fs-6" id="current-file-name"
                                 style="display: none;"></span>
                         </div>
-                        <span class="badge bg-primary fs-6 rounded-pill px-3 py-2" id="file-count-badge">0 plików</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <select class="form-select form-select-sm w-auto" id="select-filter-user" disabled
+                                aria-label="Filtr obszaru użytkownika">
+                                <option value="all" selected>Wszyscy (U0–U15)</option>
+                            </select>
+                            <span class="badge bg-primary fs-6 rounded-pill px-3 py-2" id="file-count-badge">0 plików</span>
+                        </div>
                     </div>
 
                     <div class="table-responsive flex-grow-1 p-0">
@@ -140,14 +184,15 @@
                                     </th>
                                     <th scope="col">Nazwa Pliku</th>
                                     <th scope="col">Rozszerzenie</th>
-                                    <th scope="col">Atrybuty</th>
-                                    <th scope="col" class="text-end pe-4">Rozmiar (B)</th>
+                                    <th scope="col">Obszar / Atrybuty</th>
+                                    <th scope="col" class="text-end">Rozmiar (B)</th>
+                                    <th scope="col" class="text-end pe-3">Akcje</th>
                                 </tr>
                             </thead>
                             <tbody id="file-list-body">
                                 <!-- Empty State -->
                                 <tr id="empty-state">
-                                    <td colspan="5" class="text-center text-muted py-5 empty-row">
+                                    <td colspan="6" class="text-center text-muted py-5 empty-row">
                                         <i class="bi bi-hdd-network display-4 d-block mb-3 opacity-50"></i>
                                         Wczytaj obraz (.img, .hfe, .dsk) lub utwórz nowy, aby zarządzać plikami.
                                     </td>
@@ -165,6 +210,95 @@
         </div>
     </div>
 
+    <!-- Modal: File Preview (Text & Hex/ASCII) -->
+    <div class="modal fade modal-bosman" id="modal-preview" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="preview-title">Podgląd pliku</h5>
+                        <small class="text-muted" id="preview-meta"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-primary" id="btn-preview-mode-text">Tekst</button>
+                            <button type="button" class="btn btn-outline-primary" id="btn-preview-mode-hex">Hex / ASCII</button>
+                        </div>
+                        <div class="d-flex align-items-center gap-3" id="preview-text-options">
+                            <div class="form-check form-check-inline mb-0">
+                                <input class="form-check-input" type="checkbox" id="chk-preview-bit7" checked>
+                                <label class="form-check-label small" for="chk-preview-bit7">Czyść bit 7 (WordStar)</label>
+                            </div>
+                            <div class="form-check form-check-inline mb-0">
+                                <input class="form-check-input" type="checkbox" id="chk-preview-polish" checked>
+                                <label class="form-check-label small" for="chk-preview-polish">Polskie znaki Bosman-8</label>
+                            </div>
+                        </div>
+                    </div>
+                    <pre class="preview-box" id="preview-content"></pre>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-dismiss="modal">Zamknij</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Visual Block Allocation Map -->
+    <div class="modal fade modal-bosman" id="modal-disk-map" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">Wizualna mapa bloków alokacji</h5>
+                        <small class="text-muted" id="disk-map-subtitle"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div class="small d-flex flex-wrap gap-3">
+                            <span><span class="legend-dot" style="background:#6c757d"></span>Katalog CP/M</span>
+                            <span><span class="legend-dot" style="background:#1c1c1c"></span>Zajęty</span>
+                            <span><span class="legend-dot" style="background:#f3f5f7"></span>Wolny</span>
+                            <span><span class="legend-dot" style="background:#b02a37"></span>Kolizja</span>
+                            <span><span class="legend-dot" style="background:#0d6efd"></span>Wybrany plik</span>
+                        </div>
+                        <select class="form-select form-select-sm w-auto" id="select-map-highlight">
+                            <option value="-1">Podświetl plik: (brak)</option>
+                        </select>
+                    </div>
+                    <div class="block-map-grid mb-3" id="disk-map-grid"></div>
+                    <div class="p-2 rounded border bg-light small" id="disk-map-details">
+                        Najedź lub kliknij blok na mapie, aby zobaczyć szczegóły alokacji.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-dismiss="modal">Zamknij</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Disk Consistency Validator -->
+    <div class="modal fade modal-bosman" id="modal-validator" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold mb-0">Walidator spójności obrazu CP/M</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                </div>
+                <div class="modal-body" id="validator-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-dismiss="modal">Zamknij</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <!-- Bootstrap 5 JS -->
@@ -175,10 +309,11 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <!-- App Scripts -->
-    <script src="js/bosmanDisk.js?v=1.1.0"></script>
-    <script src="js/hfeFileBosman.js?v=1.1.0"></script>
-    <script src="js/dskFileBosman.js?v=1.1.0"></script>
-    <script src="js/app.js?v=1.1.0"></script>
+    <script src="js/bosmanDisk.js?v=1.2.0"></script>
+    <script src="js/hfeFileBosman.js?v=1.2.0"></script>
+    <script src="js/dskFileBosman.js?v=1.2.0"></script>
+    <script src="js/diskTools.js?v=1.2.0"></script>
+    <script src="js/app.js?v=1.2.0"></script>
 </body>
 
 </html>
