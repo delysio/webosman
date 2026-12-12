@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bosman 8 - Disk Manager</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css?v=1.1.0">
+</head>
+
+<body>
+
+    <div class="app-background"></div>
+
+    <div class="container py-4 app-container">
+        <header class="d-flex align-items-center flex-wrap gap-3 mb-4 glass-header">
+            <div class="logo-box me-2">
+                <img src="img/bosman_logo.png?v=1.1.0" alt="Bosman - 8"
+                    style="height: 45px; width: auto; max-width: 100%;">
+            </div>
+            <div>
+                <h1 class="h4 mb-0 fw-bold">BosmanDiskManager</h1>
+                <small class="text-muted">Menedżer Obrazów Dyskietek CP/M (200 / 400 / 800 KB)</small>
+            </div>
+        </header>
+
+        <div class="row g-4">
+            <!-- Sidebar / Actions -->
+            <div class="col-md-4 col-lg-3">
+                <div class="glass-panel p-3 mb-3 d-flex flex-column gap-2">
+                    <div class="mb-1">
+                        <label for="select-new-format" class="form-label small text-muted mb-1">Format nowego obrazu</label>
+                        <select class="form-select form-select-sm" id="select-new-format">
+                            <option value="200" selected>200 KB (SS/DD, 40×1)</option>
+                            <option value="400">400 KB (DS/DD, 40×2)</option>
+                            <option value="800">800 KB (DS/HD, 80×2)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-action fw-semibold text-start" id="btn-new">
+                        <i class="bi bi-file-earmark-plus me-1"></i> Nowy Obraz Dysku
+                    </button>
+                    <button class="btn btn-outline-primary btn-action fw-semibold text-start" id="btn-open">
+                        <i class="bi bi-folder2-open me-1"></i> Otwórz Obraz Dysku
+                    </button>
+                    <input type="file" id="input-open-disk" class="d-none" accept=".img,.hfe,.dsk">
+
+                    <hr class="my-2">
+
+                    <button class="btn btn-primary btn-action fw-semibold text-start" id="btn-add-files" disabled>
+                        <i class="bi bi-plus-circle me-1"></i> Dodaj Plik(i)
+                    </button>
+                    <input type="file" id="input-add-files" class="d-none" multiple>
+
+                    <button class="btn btn-outline-primary btn-action fw-semibold text-start" id="btn-remove-files"
+                        disabled>
+                        <i class="bi bi-trash3 me-1"></i> Usuń Wybrane
+                    </button>
+
+                    <button class="btn btn-outline-primary btn-action fw-semibold mt-1 text-start" id="btn-export-files"
+                        disabled>
+                        <i class="bi bi-arrow-down-square me-1"></i> Eksportuj Wybrane
+                    </button>
+
+                    <hr class="my-2">
+
+                    <button class="btn btn-primary btn-action fw-semibold text-start" id="btn-save" disabled>
+                        <i class="bi bi-floppy me-1"></i> Zapisz jako IMG
+                    </button>
+                    <button class="btn btn-primary btn-action fw-semibold mt-1 text-start" id="btn-save-hfe" disabled>
+                        <i class="bi bi-floppy me-1"></i> Zapisz jako HFE
+                    </button>
+                    <button class="btn btn-outline-primary btn-action fw-semibold mt-1 text-start" id="btn-save-dsk"
+                        disabled>
+                        <i class="bi bi-floppy me-1"></i> Zapisz jako DSK
+                    </button>
+                </div>
+
+                <div class="glass-panel p-3">
+                    <h6 class="fw-bold mb-3 text-dark">Informacje o dysku</h6>
+                    <div class="disk-info">
+                        <div class="d-flex justify-content-between mb-1 small">
+                            <span class="text-muted">Typ obrazu:</span>
+                            <span class="fw-semibold text-dark" id="info-type">-</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1 small">
+                            <span class="text-muted">Zajęte miejsce:</span>
+                            <span class="fw-semibold text-dark" id="info-used">0 B</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1 small">
+                            <span class="text-muted">Wolne miejsce:</span>
+                            <span class="fw-semibold text-success" id="info-free">202752 B</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Wpisy katalogu:</span>
+                            <span class="fw-semibold text-dark" id="info-entries">0 / 64</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-primary" id="progress-space" role="progressbar"
+                                style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content area (File list) -->
+            <div class="col-md-8 col-lg-9">
+                <div class="glass-panel h-100 p-0 d-flex flex-column overflow-hidden position-relative dropzone"
+                    id="dropzone">
+
+                    <!-- Dropzone Overlay -->
+                    <div class="dropzone-overlay d-none d-flex flex-column align-items-center justify-content-center">
+                        <i class="bi bi-cloud-arrow-up display-1 text-primary mb-3"></i>
+                        <h3 class="fw-bold text-dark">Upuść plik obrazu lub pliki tutaj</h3>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center p-3 header-files">
+                        <div class="d-flex align-items-center gap-2">
+                            <h5 class="mb-0 fw-bold text-dark">Zawartość Obrazu</h5>
+                            <span class="badge bg-dark text-light fw-normal fs-6" id="current-file-name"
+                                style="display: none;"></span>
+                        </div>
+                        <span class="badge bg-primary fs-6 rounded-pill px-3 py-2" id="file-count-badge">0 plików</span>
+                    </div>
+
+                    <div class="table-responsive flex-grow-1 p-0">
+                        <table class="table table-hover table-custom mb-0" id="file-table">
+                            <thead class="sticky-top">
+                                <tr>
+                                    <th scope="col" style="width: 40px;" class="text-center align-middle">
+                                        <input class="form-check-input" type="checkbox" id="check-all" disabled>
+                                    </th>
+                                    <th scope="col">Nazwa Pliku</th>
+                                    <th scope="col">Rozszerzenie</th>
+                                    <th scope="col">Atrybuty</th>
+                                    <th scope="col" class="text-end pe-4">Rozmiar (B)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="file-list-body">
+                                <!-- Empty State -->
+                                <tr id="empty-state">
+                                    <td colspan="5" class="text-center text-muted py-5 empty-row">
+                                        <i class="bi bi-hdd-network display-4 d-block mb-3 opacity-50"></i>
+                                        Wczytaj obraz (.img, .hfe, .dsk) lub utwórz nowy, aby zarządzać plikami.
+                                    </td>
+                                </tr>
+                                <!-- File Rows will be injected here via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="mt-5 text-center text-muted small">
+                Wersja Web: dely / blowjobb / ng. Obsługa obrazów CP/M 2.2 dla komputera Bosman 8 (.img, .hfe, .dsk; 200 / 400 / 800 KB).
+            </footer>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- FileSaver.js (for easy file saving) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <!-- SweetAlert2 (for nice alerts) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- App Scripts -->
+    <script src="js/bosmanDisk.js?v=1.1.0"></script>
+    <script src="js/hfeFileBosman.js?v=1.1.0"></script>
+    <script src="js/dskFileBosman.js?v=1.1.0"></script>
+    <script src="js/app.js?v=1.1.0"></script>
+</body>
+
+</html>

@@ -1,0 +1,10 @@
+# Temporary test & emulator working files
+temp/
+
+# Floppy image packs (excluded from repository)
+disks/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
