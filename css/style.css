@@ -27,12 +27,6 @@ body {
                 radial-gradient(circle at 85% 30%, rgba(0, 0, 0, 0.08), transparent 40%),
                 linear-gradient(135deg, #b0b5ba 0%, #cfd2d6 100%);
     z-index: -1;
-    animation: pulse 10s infinite alternate;
-}
-
-@keyframes pulse {
-    0% { transform: scale(1); opacity: 0.9; }
-    100% { transform: scale(1.03); opacity: 1; }
 }
 
 .app-container {
@@ -42,8 +36,6 @@ body {
 /* Panels with black borders on gray */
 .glass-header {
     background: var(--glass-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border-radius: 16px;
     border: 2px solid var(--glass-border);
     padding: 1.5rem;
@@ -52,12 +44,10 @@ body {
 
 .glass-panel {
     background: var(--glass-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border-radius: 16px;
     border: 2px solid var(--glass-border);
     box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.12);
-    transition: all 0.3s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 /* Buttons with micro-interactions */
@@ -216,7 +206,6 @@ hr {
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
     background: rgba(210, 213, 217, 0.92);
-    backdrop-filter: blur(4px);
     z-index: 100;
     pointer-events: none;
 }
